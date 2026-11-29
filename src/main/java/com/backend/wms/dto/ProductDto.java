@@ -7,6 +7,6 @@ public record ProductDto(
         String productSku,
         String unit,
         Long categoryId,
-        String categoryName
-
+        String categoryName,
+        Integer minStock
 ) {}

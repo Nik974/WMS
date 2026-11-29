@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import {inject, Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Observable} from 'rxjs';
 
 export interface Product {
   productId: number;
@@ -9,6 +9,7 @@ export interface Product {
   unit: string | null;
   categoryId: number;
   categoryName: string;
+  minStock: number | null;
 }
 
 export interface ProductRequest {
@@ -16,6 +17,7 @@ export interface ProductRequest {
   productSku: string;
   unit: string | null;
   categoryId: number;
+  minStock: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

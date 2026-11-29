@@ -37,3 +37,46 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+.notif-menu .mat-mdc-menu-content {
+  max-height: 70vh;
+  max-width: unset !important;
+}
+
+.notif-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 16px;
+}
+
+.notif {
+  height: auto !important;
+  min-height: 0 !important;
+  padding-block: 8px;
+  white-space: normal;
+}
+
+.notif.unread {
+  background: var(--mat-sys-surface-container-high);
+}
+
+.notif-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notif-title {
+  font: var(--mat-sys-title-small);
+}
+
+.notif-text, .notif-time {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.notif-empty {
+  padding: 16px;
+  max-width: unset !important;
+  color: var(--mat-sys-on-surface-variant);
+}

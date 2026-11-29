@@ -8,6 +8,7 @@ import com.backend.wms.mapper.StockMapper;
 import com.backend.wms.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class StockService {
     private final LocationRepository locationRepository;
     private final UserRepository userRepository;
     private final StockMovementRepository movementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public StockDto getStockById(Long id) {
         return stockRepository.findById(id)
@@ -74,6 +76,11 @@ public class StockService {
         movementRepository.save(m);
         log.info("Stock movement {} {} for product {} at location {}",
                 type, quantity, stock.getProduct().getId(), stock.getLocation().getId());
+        movementRepository.save(m);
+        log.info("Stock movement {} {} for product {} at location {}",
+                type, quantity, stock.getProduct().getId(), stock.getLocation().getId());
+
+        eventPublisher.publishEvent(new StockChangedEvent(stock.getProduct().getId()));
     }
 
     @Transactional
