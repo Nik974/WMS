@@ -1,5 +1,6 @@
 package com.backend.wms.dto;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,5 +14,8 @@ public record CreateProductRequest(
         String unit,
 
         @NotNull(message = "category id is required")
-        Long categoryId
+        Long categoryId,
+
+        @Min(value = 0, message = "minimum stock must be a non-negative value")
+        Integer minStock
 ) {}

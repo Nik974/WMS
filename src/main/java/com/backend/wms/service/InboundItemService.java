@@ -1,7 +1,6 @@
 package com.backend.wms.service;
 
 import com.backend.wms.dto.CreateInboundItemDto;
-import com.backend.wms.dto.CreateOutboundItemDto;
 import com.backend.wms.dto.InboundItemDto;
 import com.backend.wms.entity.InboundItem;
 import com.backend.wms.exception.ResourceNotFoundException;

@@ -27,4 +27,10 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Column(name = "min_stock")
+    private Integer minStock;
+
+    @Column(name = "low_stock_notified", nullable = false)
+    private boolean lowStockNotified = false;
+
 }

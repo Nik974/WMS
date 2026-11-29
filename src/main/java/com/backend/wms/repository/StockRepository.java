@@ -49,4 +49,7 @@ public interface StockRepository extends JpaRepository<Stock, Long> {
               and (:warehouseId is null or s.location.warehouse.id = :warehouseId)
             """)
     List<Stock> search(@Param("productId") Long productId, @Param("warehouseId") Long warehouseId);
+
+    @Query("select coalesce(sum(s.quantity - s.reservedQuantity), 0) from Stock s where s.product.id = :productId")
+    long sumAvailable(@Param("productId") Long productId);
 }

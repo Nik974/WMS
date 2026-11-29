@@ -23,6 +23,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
+    private final LowStockService lowStockService;
 
     public List<ProductDto> getAllProducts() {
         List<Product> products = productRepository.findAll();
@@ -84,6 +85,7 @@ public class ProductService {
         Category category = categoryRepository.getReferenceById(productDto.categoryId());
         product.setCategory(category);
         Product savedProduct = productRepository.save(product);
+        lowStockService.check(productId);
         return productMapper.toDto(savedProduct);
     }
 

@@ -1,11 +1,16 @@
 services:
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
   postgres:
     image: postgres:16
     container_name: wms-postgres
     environment:
-      POSTGRES_DB: wms-db
-      POSTGRES_USER: wms-owner
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ${DB_NAME:-wms-db}
+      POSTGRES_USER: ${DB_USER:-wms-owner}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
     ports:
       - "5432:5432"
     volumes:

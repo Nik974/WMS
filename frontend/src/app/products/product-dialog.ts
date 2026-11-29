@@ -1,10 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { HttpErrorResponse } from '@angular/common/http';
+import {Component, inject, signal} from '@angular/core';
+import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatButtonModule} from '@angular/material/button';
+import {HttpErrorResponse} from '@angular/common/http';
 import {Product, ProductRequest, ProductService} from './product.service';
 import {Category, CategoryService} from '../categories/category.service';
 import {MatOption} from '@angular/material/core';
@@ -43,6 +43,12 @@ import {MatSelect} from '@angular/material/select';
           </mat-select>
         </mat-form-field>
 
+        <mat-form-field appearance="outline">
+          <mat-label>Minimum stock</mat-label>
+          <input matInput type="number" min="0" formControlName="minStock"/>
+          <mat-hint>Notify when available stock falls to this level</mat-hint>
+        </mat-form-field>
+
         @if (error()) { <p class="error">{{ error() }}</p> }
       </form>
     </mat-dialog-content>
@@ -78,6 +84,7 @@ export class ProductDialog {
     productName: [this.product?.productName ?? '', Validators.required],
     unit: [this.product?.unit ?? ''],
     categoryId: [this.product?.categoryId ?? (null as number | null), Validators.required],
+    minStock: [this.product?.minStock ?? (null as number | null), Validators.min(0)],
   });
 
   save() {
@@ -91,6 +98,7 @@ export class ProductDialog {
       productName: v.productName!,
       unit: v.unit?.trim() ? v.unit.trim() : null,
       categoryId: v.categoryId!,
+      minStock: v.minStock ?? null,
     };
     const call = this.product
       ? this.service.update(this.product.productId, req)

@@ -1,5 +1,4 @@
 package com.backend.wms.mapper;
-import com.backend.wms.dto.CreateInboundOrderDto;
 import com.backend.wms.dto.InboundOrderDto;
 import com.backend.wms.entity.InboundOrder;
 import org.mapstruct.Mapper;

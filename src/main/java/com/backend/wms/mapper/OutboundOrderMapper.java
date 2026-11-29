@@ -1,11 +1,8 @@
 package com.backend.wms.mapper;
-import com.backend.wms.dto.CreateOutboundOrderDto;
 import com.backend.wms.dto.OutboundOrderDto;
 import com.backend.wms.entity.OutboundOrder;
-import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
 
 import java.util.List;
 
