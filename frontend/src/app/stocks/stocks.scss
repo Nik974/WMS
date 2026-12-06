@@ -86,3 +86,9 @@ h1 {
     color: var(--mat-sys-on-error-container);
   }
 }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

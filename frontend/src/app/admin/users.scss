@@ -30,3 +30,9 @@ h1 { margin: 0; font: var(--mat-sys-headline-medium); }
 .you { opacity: .6; margin-left: 4px; }
 .actions { white-space: nowrap; text-align: right; }
 .row-blocked td { opacity: .6; }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

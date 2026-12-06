@@ -11,13 +11,17 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Header} from '../shared/header/header';
 import {Movement, MovementService} from './movement.service';
+import {MatIcon} from '@angular/material/icon';
+import {CsvColumn, downloadCsv} from '../shared/csv';
+
+export const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-movements',
   standalone: true,
   imports: [
     DatePipe, ReactiveFormsModule, MatTableModule, MatPaginatorModule, MatExpansionModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, Header,
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, Header, MatIcon,
   ],
   templateUrl: './movements.html',
   styleUrls: ['./movements.scss'],
@@ -39,6 +43,20 @@ export class Movements implements OnInit, AfterViewInit {
   };
 
   filterForm = this.fb.nonNullable.group({product: '', user: '', type: ''});
+
+  exportCsv() {
+    const cols: CsvColumn<Movement>[] = [
+      {header: 'Time', value: (m) => m.createdAt.replace('T', ' ').slice(0, 19)},
+      {header: 'Type', value: (m) => this.label(m.movementType)},
+      {header: 'Product', value: (m) => m.productName},
+      {header: 'Lot', value: (m) => m.lotNumber},
+      {header: 'Location', value: (m) => this.route(m)},
+      {header: 'Quantity', value: (m) => this.sign(m) + m.quantity},
+      {header: 'Reference', value: (m) => this.reference(m)},
+      {header: 'User', value: (m) => m.username},
+    ];
+    downloadCsv(`movements-${today()}.csv`, cols, this.dataSource.filteredData);
+  }
 
   constructor() {
     this.dataSource.filterPredicate = (m, raw) => {

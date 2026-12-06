@@ -35,3 +35,9 @@ tr.mat-mdc-row:not(.details-row) { cursor: pointer; }
   &.RECEIVED  { background: var(--mat-sys-primary-container);   color: var(--mat-sys-on-primary-container); }
   &.CANCELLED { background: var(--mat-sys-error-container);     color: var(--mat-sys-on-error-container); }
 }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

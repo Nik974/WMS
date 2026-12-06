@@ -1,18 +1,21 @@
-import { AfterViewInit, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Header } from '../shared/header/header';
-import { AuthService } from '../auth/auth.service';
-import { Warehouse, WarehouseService } from './warehouse.service';
-import { WarehouseDialog } from './warehouse-dialog';
+import {AfterViewInit, Component, computed, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
+import {MatTableDataSource, MatTableModule} from '@angular/material/table';
+import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {Header} from '../shared/header/header';
+import {AuthService} from '../auth/auth.service';
+import {Warehouse, WarehouseService} from './warehouse.service';
+import {WarehouseDialog} from './warehouse-dialog';
+import {CsvColumn, downloadCsv} from '../shared/csv';
+
+export const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-warehouses',
@@ -44,6 +47,13 @@ export class Warehouses implements OnInit, AfterViewInit {
     return role === 'ADMIN' || role === 'MANAGER';
   });
 
+  exportCsv() {
+    const cols: CsvColumn<Warehouse>[] = [
+      {header: 'Name', value: (w) => w.warehouseName},
+      {header: 'Address', value: (w) => w.warehouseAddress},
+    ];
+    downloadCsv(`warehouses-${today()}.csv`, cols, this.dataSource.filteredData);
+  }
   constructor() {
     this.dataSource.filterPredicate = (w, raw) => {
       const f = JSON.parse(raw) as { name: string; address: string };

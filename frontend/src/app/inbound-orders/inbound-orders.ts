@@ -15,10 +15,19 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {Header} from '../shared/header/header';
 import {AuthService} from '../auth/auth.service';
 import {WarehouseService} from '../warehouses/warehouse.service';
-import {INBOUND_LABELS, INBOUND_TRANSITIONS, InboundOrder, InboundService, InboundStatus,} from './inbound.service';
+import {
+  INBOUND_LABELS,
+  INBOUND_TRANSITIONS,
+  InboundItem,
+  InboundOrder,
+  InboundService,
+  InboundStatus,
+} from './inbound.service';
 import {InboundDialog} from './inbound-dialog';
 import {ReceiveDialog} from './receive-dialog';
+import {CsvColumn, downloadCsv} from '../shared/csv';
 
+export const today = () => new Date().toISOString().slice(0, 10);
 @Component({
   selector: 'app-inbound-orders',
   standalone: true,
@@ -55,6 +64,20 @@ export class InboundOrders implements OnInit, AfterViewInit {
     return role === 'ADMIN' || role === 'MANAGER';
   });
 
+  exportCsv() {
+    const rows = this.dataSource.filteredData.flatMap((o) =>
+      (o.items.length ? o.items : [null]).map((item) => ({o, item})));
+    const cols: CsvColumn<{ o: InboundOrder; item: InboundItem | null }>[] = [
+      {header: 'Order', value: (r) => r.o.orderId},
+      {header: 'Supplier', value: (r) => r.o.supplierName},
+      {header: 'Warehouse', value: (r) => this.warehouseName(r.o.warehouseId)},
+      {header: 'Status', value: (r) => this.label(r.o.status)},
+      {header: 'Created', value: (r) => r.o.createdAt.replace('T', ' ').slice(0, 19)},
+      {header: 'Product', value: (r) => r.item?.productName},
+      {header: 'Quantity', value: (r) => r.item?.quantity},
+    ];
+    downloadCsv(`inbound-orders-${today()}.csv`, cols, rows);
+  }
   constructor() {
     this.dataSource.filterPredicate = (o, raw) => {
       const f = JSON.parse(raw) as { supplier: string; status: string };

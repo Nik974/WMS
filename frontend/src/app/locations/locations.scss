@@ -19,3 +19,9 @@ h1 { margin: 0; font: var(--mat-sys-headline-medium); }
 }
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
 .toolbar mat-form-field { flex: 1 1 240px; }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
