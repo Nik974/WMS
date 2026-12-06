@@ -35,3 +35,9 @@ tr.mat-mdc-row:not(.details-row) { cursor: pointer; }
 .details-cell { padding: 0 !important; border-bottom-width: 0; }
 .details { padding: 8px 24px 16px; display: flex; flex-direction: column; gap: 4px; }
 .item { display: flex; justify-content: space-between; max-width: 420px; }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -3,6 +3,10 @@
 <main class="page">
   <div class="page-header">
     <h1>Batches</h1>
+    <button mat-stroked-button (click)="exportCsv()" [disabled]="dataSource.filteredData.length === 0">
+      <mat-icon>download</mat-icon>
+      Export CSV
+    </button>
     @if (canEdit()) {
       <button mat-flat-button (click)="openDialog()">
         <mat-icon>add</mat-icon> Add batch

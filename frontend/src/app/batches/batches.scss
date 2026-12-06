@@ -27,3 +27,9 @@ h1 { margin: 0; font: var(--mat-sys-headline-medium); }
   &.soon    { background: var(--mat-sys-tertiary-container);   color: var(--mat-sys-on-tertiary-container); }
   &.expired { background: var(--mat-sys-error-container);      color: var(--mat-sys-on-error-container); }
 }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -1,24 +1,25 @@
-import { AfterViewInit, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Header } from '../shared/header/header';
-import { AuthService } from '../auth/auth.service';
-import { WarehouseService } from '../warehouses/warehouse.service';
-import {
-  ORDER_TRANSITIONS, Order, OrderService, OrderStatus, STATUS_LABELS,
-} from './order.service';
-import { OrderDialog } from './order-dialog';
+import {AfterViewInit, Component, computed, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {DatePipe} from '@angular/common';
+import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
+import {MatTableDataSource, MatTableModule} from '@angular/material/table';
+import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatSelectModule} from '@angular/material/select';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {Header} from '../shared/header/header';
+import {AuthService} from '../auth/auth.service';
+import {WarehouseService} from '../warehouses/warehouse.service';
+import {Order, ORDER_TRANSITIONS, OrderItem, OrderService, OrderStatus, STATUS_LABELS,} from './order.service';
+import {OrderDialog} from './order-dialog';
+import {CsvColumn, downloadCsv} from '../shared/csv';
+
+export const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-orders',
@@ -64,6 +65,20 @@ export class Orders implements OnInit, AfterViewInit {
     return role === 'ADMIN' || role === 'MANAGER';
   });
 
+  exportCsv() {
+    const rows = this.dataSource.filteredData.flatMap((o) =>
+      (o.items.length ? o.items : [null]).map((item) => ({o, item})));
+    const cols: CsvColumn<{ o: Order; item: OrderItem | null }>[] = [
+      {header: 'Order', value: (r) => r.o.id},
+      {header: 'Customer', value: (r) => r.o.customerName},
+      {header: 'Warehouse', value: (r) => this.warehouseName(r.o.warehouseId)},
+      {header: 'Status', value: (r) => this.label(r.o.status)},
+      {header: 'Created', value: (r) => r.o.createdAt.replace('T', ' ').slice(0, 19)},
+      {header: 'Product', value: (r) => r.item?.productName},
+      {header: 'Quantity', value: (r) => r.item?.quantity},
+    ];
+    downloadCsv(`outbound-orders-${today()}.csv`, cols, rows);
+  }
   constructor() {
     this.dataSource.filterPredicate = (o, raw) => {
       const f = JSON.parse(raw) as { customer: string; status: string };

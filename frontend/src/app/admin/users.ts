@@ -1,20 +1,23 @@
-import { AfterViewInit, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Header } from '../shared/header/header';
-import { AuthService } from '../auth/auth.service';
-import { AdminUserService, AppUser, ROLES } from './admin-user.service';
-import { UserDialog } from './user-dialog';
+import {AfterViewInit, Component, computed, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {DatePipe} from '@angular/common';
+import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
+import {MatTableDataSource, MatTableModule} from '@angular/material/table';
+import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatSelectModule} from '@angular/material/select';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {Header} from '../shared/header/header';
+import {AuthService} from '../auth/auth.service';
+import {AdminUserService, AppUser, ROLES} from './admin-user.service';
+import {UserDialog} from './user-dialog';
+import {CsvColumn, downloadCsv} from '../shared/csv';
+
+export const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-users',
@@ -43,6 +46,17 @@ export class Users implements OnInit, AfterViewInit {
   myUsername = computed(() => this.auth.session()?.username ?? '');
 
   filterForm = this.fb.nonNullable.group({ text: '', role: '' });
+
+  exportCsv() {
+    const cols: CsvColumn<AppUser>[] = [
+      {header: 'Username', value: (u) => u.username},
+      {header: 'Email', value: (u) => u.email},
+      {header: 'Role', value: (u) => u.role},
+      {header: 'Status', value: (u) => (u.enabled ? 'Active' : 'Blocked')},
+      {header: 'Created', value: (u) => u.createdAt?.slice(0, 10)},
+    ];
+    downloadCsv(`users-${today()}.csv`, cols, this.dataSource.filteredData);
+  }
 
   constructor() {
     this.dataSource.filterPredicate = (u, raw) => {

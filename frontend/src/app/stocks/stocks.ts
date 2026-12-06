@@ -16,9 +16,11 @@ import {AuthService} from '../auth/auth.service';
 import {Warehouse, WarehouseService} from '../warehouses/warehouse.service';
 import {Stock, StockService} from './stock.service';
 import {AdjustDialog} from './adjust-dialog';
+import {CsvColumn, downloadCsv} from '../shared/csv';
 
 type ExpiryState = 'none' | 'expired' | 'soon' | 'ok';
 const SOON_DAYS = 30;
+export const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-stocks',
@@ -55,6 +57,20 @@ export class Stocks implements OnInit, AfterViewInit {
     const role = (this.auth.session()?.role ?? '').toUpperCase().replace('ROLE_', '');
     return role === 'ADMIN' || role === 'MANAGER';
   });
+
+  exportCsv() {
+    const cols: CsvColumn<Stock>[] = [
+      {header: 'Product', value: (s) => s.productName},
+      {header: 'SKU', value: (s) => s.productSku},
+      {header: 'Lot', value: (s) => s.lotNumber},
+      {header: 'Location', value: (s) => s.locationCode},
+      {header: 'Expiry', value: (s) => s.expiryDate},
+      {header: 'Quantity', value: (s) => s.quantity},
+      {header: 'Reserved', value: (s) => s.reservedQuantity},
+      {header: 'Available', value: (s) => s.available},
+    ];
+    downloadCsv(`stock-${today()}.csv`, cols, this.dataSource.filteredData);
+  }
 
   constructor() {
     this.dataSource.filterPredicate = (s, raw) => {

@@ -108,3 +108,9 @@ h1 {
 .qty.out {
   color: var(--mat-sys-error);
 }
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
