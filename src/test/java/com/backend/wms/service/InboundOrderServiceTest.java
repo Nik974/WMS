@@ -1,29 +1,27 @@
 package com.backend.wms.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.backend.wms.dto.CreateInboundOrderDto;
 import com.backend.wms.dto.InboundItemDto;
 import com.backend.wms.dto.InboundOrderDto;
+import com.backend.wms.dto.ReceiveInboundRequest;
 import com.backend.wms.entity.*;
 import com.backend.wms.exception.ResourceNotFoundException;
 import com.backend.wms.mapper.InboundOrderMapper;
-import com.backend.wms.repository.InboundOrderRepository;
-import com.backend.wms.repository.ProductRepository;
-import com.backend.wms.repository.SupplierRepository;
-import com.backend.wms.repository.WarehouseRepository;
+import com.backend.wms.repository.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,6 +44,61 @@ class InboundOrderServiceTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private LocationRepository locationRepository;
+
+    @Mock
+    private BatchRepository batchRepository;
+
+    @Mock
+    private ApplicationEventPublisher applicationEventPublisher;
+
+    @Mock
+    private StockService stockService;
+
+    private InboundOrder newOrder() {
+        Warehouse w = new Warehouse();
+        w.setId(1L);
+        Product p = new Product();
+        p.setId(10L);
+
+        InboundItem item = new InboundItem();
+        item.setId(100L);
+        item.setProduct(p);
+        item.setQuantity(5);
+
+        InboundOrder o = new InboundOrder();
+        o.setId(1L);
+        o.setWarehouse(w);
+        o.setStatus(InboundStatus.NEW);
+        o.getItems().add(item);
+        return o;
+    }
+
+    private Location loc(Long warehouseId) {
+        Warehouse w = new Warehouse();
+        w.setId(warehouseId);
+        Location l = new Location();
+        l.setId(20L);
+        l.setCode("A-1");
+        l.setWarehouse(w);
+        return l;
+    }
+
+    private Batch batchOf(Long productId) {
+        Product p = new Product();
+        p.setId(productId);
+        Batch b = new Batch();
+        b.setId(30L);
+        b.setLotNumber("LOT");
+        b.setProduct(p);
+        return b;
+    }
+
+    private ReceiveInboundRequest request() {
+        return new ReceiveInboundRequest(List.of(new ReceiveInboundRequest.Line(100L, 20L, 30L)));
+    }
 
     @Test
     void getAllInboundOrders_ShouldReturnListOfDtos() {
@@ -285,5 +338,121 @@ class InboundOrderServiceTest {
 
         assertThrows(ResourceNotFoundException.class, () -> inboundOrderService.editInboundOrder(orderId, updateDto));
         verify(supplierRepository).findById(1L);
+    }
+
+    @Test
+    void receive_ShouldPostStockAndSetReceived_WhenValid() {
+        InboundOrder order = newOrder();
+        Location l = loc(1L);
+        Batch b = batchOf(10L);
+        InboundOrderDto dto = new InboundOrderDto(1L, 1L, 1L, "S", InboundStatus.RECEIVED, LocalDateTime.now(), List.of());
+
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(locationRepository.findAllById(Set.of(20L))).thenReturn(List.of(l));
+        when(batchRepository.findAllById(Set.of(30L))).thenReturn(List.of(b));
+        when(inboundOrderMapper.toDto(order)).thenReturn(dto);
+
+        InboundOrderDto result = inboundOrderService.receive(1L, request(), 7L);
+
+        assertEquals(dto, result);
+        assertEquals(InboundStatus.RECEIVED, order.getStatus());
+        verify(stockService).receive(l, order.getItems().get(0).getProduct(), b, 5, 1L, 7L);
+    }
+
+    @Test
+    void receive_ShouldThrowNotFound_WhenOrderMissing() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> inboundOrderService.receive(1L, request(), 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrow_WhenOrderNotNew() {
+        InboundOrder order = newOrder();
+        order.setStatus(InboundStatus.RECEIVED);
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+        assertThrows(IllegalStateException.class, () -> inboundOrderService.receive(1L, request(), 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrow_WhenDuplicateLine() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(newOrder()));
+        ReceiveInboundRequest dup = new ReceiveInboundRequest(List.of(
+                new ReceiveInboundRequest.Line(100L, 20L, 30L),
+                new ReceiveInboundRequest.Line(100L, 20L, 30L)));
+
+        assertThrows(IllegalArgumentException.class, () -> inboundOrderService.receive(1L, dup, 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrow_WhenLinesDoNotCoverAllItems() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(newOrder()));
+        ReceiveInboundRequest wrong = new ReceiveInboundRequest(List.of(
+                new ReceiveInboundRequest.Line(999L, 20L, 30L)));
+
+        assertThrows(IllegalArgumentException.class, () -> inboundOrderService.receive(1L, wrong, 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrowNotFound_WhenLocationMissing() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(newOrder()));
+        when(locationRepository.findAllById(Set.of(20L))).thenReturn(List.of());
+        when(batchRepository.findAllById(Set.of(30L))).thenReturn(List.of(batchOf(10L)));
+
+        assertThrows(ResourceNotFoundException.class, () -> inboundOrderService.receive(1L, request(), 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrow_WhenLocationInOtherWarehouse() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(newOrder()));
+        when(locationRepository.findAllById(Set.of(20L))).thenReturn(List.of(loc(2L)));
+        when(batchRepository.findAllById(Set.of(30L))).thenReturn(List.of(batchOf(10L)));
+
+        assertThrows(IllegalArgumentException.class, () -> inboundOrderService.receive(1L, request(), 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void receive_ShouldThrow_WhenBatchOfOtherProduct() {
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(newOrder()));
+        when(locationRepository.findAllById(Set.of(20L))).thenReturn(List.of(loc(1L)));
+        when(batchRepository.findAllById(Set.of(30L))).thenReturn(List.of(batchOf(99L)));
+
+        assertThrows(IllegalArgumentException.class, () -> inboundOrderService.receive(1L, request(), 7L));
+        verifyNoInteractions(stockService);
+    }
+
+    @Test
+    void changeStatus_ShouldRejectReceived_AndRequireReceiveEndpoint() {
+        assertThrows(IllegalArgumentException.class,
+                () -> inboundOrderService.changeStatus(1L, InboundStatus.RECEIVED));
+        verifyNoInteractions(inboundOrderRepository, stockService);
+    }
+
+    @Test
+    void changeStatus_ShouldCancelNewOrder() {
+        InboundOrder order = newOrder();
+        InboundOrderDto dto = new InboundOrderDto(1L, 1L, 1L, "S", InboundStatus.CANCELLED, LocalDateTime.now(), List.of());
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(inboundOrderMapper.toDto(order)).thenReturn(dto);
+
+        assertEquals(dto, inboundOrderService.changeStatus(1L, InboundStatus.CANCELLED));
+        assertEquals(InboundStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void changeStatus_ShouldThrow_WhenLeavingFinalStatus() {
+        InboundOrder order = newOrder();
+        order.setStatus(InboundStatus.CANCELLED);
+        when(inboundOrderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+        assertThrows(IllegalStateException.class,
+                () -> inboundOrderService.changeStatus(1L, InboundStatus.NEW));
     }
 }
