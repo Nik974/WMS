@@ -76,9 +76,6 @@ public class StockService {
         movementRepository.save(m);
         log.info("Stock movement {} {} for product {} at location {}",
                 type, quantity, stock.getProduct().getId(), stock.getLocation().getId());
-        movementRepository.save(m);
-        log.info("Stock movement {} {} for product {} at location {}",
-                type, quantity, stock.getProduct().getId(), stock.getLocation().getId());
 
         eventPublisher.publishEvent(new StockChangedEvent(stock.getProduct().getId()));
     }

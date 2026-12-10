@@ -7,12 +7,12 @@ import com.backend.wms.exception.ResourceNotFoundException;
 import com.backend.wms.mapper.StockMapper;
 import com.backend.wms.repository.*;
 import org.junit.jupiter.api.BeforeEach;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -42,6 +42,8 @@ class StockServiceTest {
     private UserRepository userRepository;
     @Mock
     private StockMovementRepository movementRepository;
+    @Mock
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @InjectMocks
     private StockService stockService;
