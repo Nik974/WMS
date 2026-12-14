@@ -6,6 +6,7 @@ import com.backend.wms.dto.InboundOrderDto;
 import com.backend.wms.dto.ReceiveInboundRequest;
 import com.backend.wms.entity.*;
 import com.backend.wms.repository.*;
+import com.backend.wms.service.AuditLogService;
 import com.backend.wms.service.StockService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +73,9 @@ class InboundOrderIntegrationTest {
 
     @MockitoBean
     private StockService stockService;
+
+    @MockitoBean
+    private AuditLogService auditLogService;
 
     private Supplier savedSupplier;
     private Warehouse savedWarehouse;
